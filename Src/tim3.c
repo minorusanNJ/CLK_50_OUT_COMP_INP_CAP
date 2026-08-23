@@ -14,7 +14,9 @@
 #define DIER_CC1IE		(1U << 1)	//Captureで割り込み発生
 #define EGR_UG			(1U << 0)	//タイマーの初期化
 //////	SR = 0; とEGR_UGは対。
-
+/*
+ * STM32F4では、APBの分周器が1以外に設定されている場合、APBタイマーにはAPBクロックの2倍のクロックが供給されます。
+ */
 void tim3_inp_cap_init(void)
 {
 	RCC->APB1ENR	|=	TIM3EN;

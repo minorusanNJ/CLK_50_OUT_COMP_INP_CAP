@@ -3,7 +3,6 @@
 #include "bsp.h"
 #include <stdio.h>
 
-
 volatile uint16_t 	mill_sec 	= 	0;
 volatile uint8_t	print_out	=	0;
 volatile uint32_t	capture		=	0;
@@ -11,10 +10,7 @@ volatile uint32_t	TIM2_CNT	=	0;
 volatile uint32_t	TIM3_CNT	=	0;
 volatile uint32_t	TIM2_CCR1	=	0;
 
-
 void Error_Handler(void);
-
-
 
 int main(void)
 {
@@ -65,14 +61,13 @@ void TIM3_Handler(void)
 {
 	if(TIM3->SR & SR_CC1IF)
 	{
+		print_out 	=	1;
+		TIM3->SR 	&=	~SR_CC1IF;
+
 		capture		=	TIM3->CCR1;
 		TIM2_CNT	=	TIM2->CNT;
 		TIM2_CCR1	=	TIM2->CCR1;
 		TIM3_CNT	=	TIM3->CNT;
-
-		print_out 	=	1;
-		TIM3->SR 	&=	~SR_CC1IF;
-
 	}
 }
 //system.h
