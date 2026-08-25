@@ -2,6 +2,7 @@
 #include "system.h"
 #include "bsp.h"
 #include <stdio.h>
+#include "data.h"
 
 
 volatile uint16_t 	mill_sec 	= 	0;//SysTickの確認に
@@ -23,6 +24,32 @@ int main(void)
 
 	while (1)
 	{
+		if(capture_ready)
+		        {
+		            capture_ready = 0;
+
+		            printf("\r\n");
+		            printf("Capture Buffer\r\n");
+
+		            for(int i = 0; i < CAPTURE_BUFFER_SIZE; i++)
+		            {
+		                printf("[%d] = %u\r\n",
+		                       i,
+		                       capture_buffer[i]);
+		            }
+
+		            printf("\r\nTIM2\r\n");
+
+		            printf("CNT  = %lu\r\n",
+		                   (unsigned long)TIM2->CNT);
+
+		            printf("CCR1 = %lu\r\n",
+		                   (unsigned long)TIM2->CCR1);
+
+		            printf("====================\r\n");
+		        }
+
+		/*
 		if(print_out)
 		{
 			printf(	"TIM2 CNT=%lu\t TIM2 CCR1=%lu\t "
@@ -34,6 +61,7 @@ int main(void)
 			);
 			print_out =	0;
 		}
+		*/
 		//printf("Printing...\n\r");
 	}
 }
@@ -72,5 +100,14 @@ void TIM3_IRQHandler(void)
 		TIM2_CNT	=	TIM2->CNT;
 		TIM2_CCR1	=	TIM2->CCR1;
 		TIM3_CNT	=	TIM3->CNT;
+	}
+}
+
+void DMA1_Stream4_IRQHandler(void)
+{
+	if(DMA1->HISR & DMA_HISR_TCIF4)
+	{
+		DMA1->HIFCR	=	DMA_HIFCR_CTCIF4;
+		capture_ready = 1;
 	}
 }
